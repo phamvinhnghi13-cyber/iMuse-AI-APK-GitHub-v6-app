@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.imuse.studio'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.imuse.studio"
+        minSdk 24
+        targetSdk 34
+        versionCode 117
+        versionName "1.1.7-Unlimited"
+    }
+
+    signingConfigs {
+        imuse {
+            storeFile file("imuse.keystore")
+            storePassword "imuse123456"
+            keyAlias "imuse"
+            keyPassword "imuse123456"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.imuse
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.imuse
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

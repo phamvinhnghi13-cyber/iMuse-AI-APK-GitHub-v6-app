@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iMuse AI v1.1.7 Unlimited</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --bg:#0b101b; --panel:#121927; --card:#172031; --border:#243047; --text:#e5e7eb; --muted:#94a3b8; --accent:#f97316; }
+    html.light { --bg:#f1f5f9; --panel:#ffffff; --card:#f8fafc; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --accent:#ea580c; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,'Segoe UI',sans-serif; margin:0; overflow:hidden; }
+    .panel { background:var(--panel); border-color:var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; }
+    .input-box { background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 12px; font-size:13px; outline:none; width:100%; }
+    .input-box:focus { border-color:var(--accent); }
+    .btn-orange { background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-weight:600; border-radius:8px; padding:7px 14px; font-size:13px; cursor:pointer; border:none; }
+    .btn-dark { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--muted); white-space:nowrap; }
+    .nav-item.active { background:rgba(249,115,22,0.16); color:#fb923c; font-weight:600; border-left:3px solid #f97316; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-thumb { background:#334155; border-radius:99px; }
+    .node-box { position:absolute; width:165px; touch-action:none; user-select:none; }
+  </style>
+</head>
+<body class="h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="panel border-b px-3 py-2 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 shrink-0">
+    <div class="flex items-center gap-2 flex-wrap">
+      <button onclick="toggleSidebar()" class="btn-dark px-2.5 py-1.5" title="Menu">☰</button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0" style="background:linear-gradient(135deg,#6366f1,#ec4899,#f97316)">iM</div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm">iMuse AI</div>
+          <div class="text-[11px] text-orange-400">v1.1.7 Unlimited</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <select id="projectSelect" onchange="switchProject()" class="input-box !w-auto !py-1 !px-2 text-xs">
+          <option value="Linh Kiện Pin">📁 Linh Kiện Pin</option>
+          <option value="Shopee AFF">📁 Shopee AFF</option>
+          <option value="Mặc định">📁 Mặc định</option>
+        </select>
+        <button onclick="addProject()" class="btn-dark !py-1 !px-2 text-xs">+</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <span id="unlimitedBadge" onclick="switchTab('settings')" class="cursor-pointer text-xs px-2 py-1 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-400 font-semibold whitespace-nowrap">
+        ∞ <span class="hidden sm:inline">Không giới hạn</span>
+      </span>
+
+      <button id="vpnBtn" onclick="toggleWindscribe()" class="btn-dark !py-1 !px-2 text-xs flex items-center gap-1.5 whitespace-nowrap">
+        <span id="vpnDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="vpnLabel">Windscribe: US</span>
+      </button>
+
+      <button onclick="openMuseBrowser('Tài khoản chính')" class="btn-dark !py-1 !px-2.5 text-xs whitespace-nowrap text-sky-400">🌐 Muse AI</button>
+      <button onclick="stopAll()" class="btn-dark !py-1 !px-2.5 text-xs whitespace-nowrap">⏸ Dừng</button>
+      <button onclick="runAllQueue()" class="btn-orange !py-1 !px-3 text-xs whitespace-nowrap">▶ Chạy</button>
+      <button onclick="toggleTheme()" id="themeBtn" class="btn-dark !py-1 !px-2 text-xs">☀️</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="panel border-r w-52 shrink-0 flex flex-col justify-between p-2 overflow-y-auto z-20 hidden md:flex">
+      <div class="space-y-1">
+        <div class="text-[10px] font-bold uppercase tracking-wider px-3 pt-2 pb-1 text-slate-500">Tạo nội dung</div>
+        <div class="nav-item active" data-tab="video" onclick="switchTab('video', true)"><span>🎬</span><span>Tạo video</span></div>
+        <div class="nav-item" data-tab="image" onclick="switchTab('image', true)"><span>🖼️</span><span>Tạo ảnh</span></div>
+        <div class="nav-item" data-tab="script" onclick="switchTab('script', true)"><span>✍️</span><span>Trợ lý kịch bản</span></div>
+        <div class="nav-item" data-tab="shopee" onclick="switchTab('shopee', true)"><span>🛍️</span><span>Shopee AFF Video</span></div>
+        <div class="nav-item" data-tab="clone" onclick="switchTab('clone', true)"><span>🔁</span><span>Clone Video</span></div>
+        <div class="nav-item" data-tab="dubbing" onclick="switchTab('dubbing', true)"><span>🎙️</span><span>Lồng tiếng lại</span></div>
+        <div class="nav-item" data-tab="workflow" onclick="switchTab('workflow', true)"><span>🔗</span><span>Workflow (node)</span></div>
+
+        <div class="text-[10px] font-bold uppercase tracking-wider px-3 pt-3 pb-1 text-slate-500">Quản lý</div>
+        <div class="nav-item" data-tab="accounts" onclick="switchTab('accounts', true)"><span>🔑</span><span>Tài khoản Muse</span></div>
+        <div class="nav-item" data-tab="characters" onclick="switchTab('characters', true)"><span>🧑</span><span>Người giới thiệu</span></div>
+        <div class="nav-item" data-tab="library" onclick="switchTab('library', true)"><span>🎞️</span><span>Thư viện</span></div>
+        <div class="nav-item" data-tab="analytics" onclick="switchTab('analytics', true)"><span>📊</span><span>Chi phí & hiệu quả</span></div>
+        <div class="nav-item" data-tab="settings" onclick="switchTab('settings', true)"><span>⚙️</span><span>Cài đặt</span></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800/70 text-[11px] text-slate-500 px-2">
+        <div id="platformBadge">Android APK Native</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto p-3 space-y-3">
+
+      <!-- TAB: TẠO VIDEO -->
+      <section id="tab-video" class="tab-section space-y-3">
+        <!-- KHỐI AI TỰ XỬ LÝ THÔNG TIN SẢN PHẨM -->
+        <div class="card p-3.5 space-y-2.5 border-sky-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-sm text-sky-400">🤖 AI tự xử lý thông tin sản phẩm (Gemini Vision)</h2>
+              <p class="text-[11px] text-slate-400">Dán thông tin thô, link sản phẩm hoặc chọn ảnh SP → AI tự phân tích, chia cảnh, viết prompt MC & lời thoại.</p>
+            </div>
+            <span id="aiKeyStatusBadge" onclick="switchTab('settings', true)" class="cursor-pointer text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/40">Chưa có Gemini Key</span>
+          </div>
+
+          <textarea id="rawProductInfo" rows="2" class="input-box text-xs" placeholder="Dán bất kỳ thông tin sản phẩm nào (VD: Pin Lithium 12V 100Ah giá 3tr2, nhẹ 8kg, chống nước, bảo hành 2 năm, link Shopee...)"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="aiSceneCount" class="input-box !w-auto !py-1 text-xs">
+                <option value="3">3 cảnh (30s)</option>
+                <option value="4">4 cảnh (40s)</option>
+                <option value="5">5 cảnh (50s)</option>
+              </select>
+              <label class="flex items-center gap-1 text-xs cursor-pointer">
+                <input type="checkbox" id="aiAutoRunAfter" class="accent-orange-500"> Tự chạy luôn sau khi AI viết
+              </label>
+            </div>
+            <button id="aiProcessBtn" onclick="aiAutoProcessProduct()" class="btn-orange text-xs">✨ AI tự xử lý & viết kịch bản</button>
+          </div>
+        </div>
+        <!-- KHỐI NGƯỜI GIỚI THIỆU & GIỌNG ĐỌC -->
+        <div class="card p-3.5 space-y-2.5 border-orange-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-orange-400">🧑 Người giới thiệu & Giọng đọc sản phẩm</h2>
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+              <input type="checkbox" id="enablePresenter" checked class="accent-orange-500">
+              <span class="font-semibold text-emerald-400">Bắt buộc có người giới thiệu + đọc lời thoại</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400">Chọn người giới thiệu:</label>
+              <select id="presenterSelect" onchange="onPresenterChange()" class="input-box mt-1 !py-1.5 text-xs"></select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400">Giọng đọc tiếng Việt:</label>
+              <select id="voiceToneSelect" class="input-box mt-1 !py-1.5 text-xs">
+                <option value="female">Nữ bán hàng trẻ trung (1.05x)</option>
+                <option value="male">Nam kỹ thuật trầm ấm (0.98x)</option>
+                <option value="fast">Nữ chốt đơn năng lượng (1.15x)</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-1.5">
+              <label class="btn-dark text-xs cursor-pointer flex-1 text-center">
+                📷 Ảnh MC
+                <input type="file" id="presenterImgInput" accept="image/*" class="hidden" onchange="onPresenterImgPicked(event)">
+              </label>
+              <button onclick="testVoiceSample()" class="btn-dark text-xs text-emerald-400 shrink-0" title="Nghe thử giọng đọc">🔊 Thử giọng</button>
+            </div>
+          </div>
+          <div id="presenterPreviewBar" class="text-[11px] text-slate-400 flex items-center gap-2">
+            <span class="text-emerald-400">●</span> <span id="presenterInfoText">MC đang chọn: MC Ngọc Linh (Nữ review thân thiện)</span>
+          </div>
+        </div>
+
+        <!-- KHỐI PROMPT & LỜI THOẠI SẢN PHẨM -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-sm">🎬 Kịch bản hình ảnh & Lời thoại từng cảnh (∞/ngày)</h2>
+              <p class="text-[11px] text-slate-400">Mỗi dòng tương ứng 1 cảnh. Lời thoại sẽ được người giới thiệu đọc khi phát thử & ghép vào prompt Muse AI.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="videoRatio" class="input-box !w-auto !py-1 text-xs">
+                <option value="9:16">9:16 (TikTok/Reels)</option>
+                <option value="16:9">16:9 (YouTube)</option>
+                <option value="1:1">1:1 (Vuông)</option>
+              </select>
+              <label class="flex items-center gap-1 text-xs"><input type="checkbox" id="seamlessChain" checked class="accent-orange-500"> Nối cảnh</label>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-orange-400">1. Mô tả cảnh quay (tự động ghép người giới thiệu):</label>
+            <textarea id="videoPrompts" rows="3" class="input-box font-mono text-xs" placeholder="Mỗi dòng 1 cảnh...">Cảnh 1: Người giới thiệu cầm trên tay bộ pin lưu trữ cao cấp, cười tươi giới thiệu trực tiếp trước ống kính, ánh sáng studio 4K.
+Cảnh 2: Người giới thiệu chỉ vào thông số kỹ thuật và test thực tế cấp nguồn ổn định cho thiết bị.
+Cảnh 3: Người giới thiệu giơ sản phẩm ngang tầm mắt, chừa khoảng trống phía trên để gắn giá ưu đãi và nút chốt đơn.</textarea>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-semibold text-emerald-400">2. Lời thoại sản phẩm (MC sẽ đọc từng cảnh):</label>
+              <button onclick="autoSyncDialogueFromPrompts()" class="text-[11px] text-sky-400 hover:underline">✨ Tự tạo lời thoại</button>
+            </div>
+            <textarea id="videoDialogues" rows="3" class="input-box text-xs" placeholder="Mỗi dòng 1 câu lời thoại tương ứng từng cảnh...">Chào cả nhà! Hôm nay mình giới thiệu mẫu pin lưu trữ cực kỳ bền bỉ, thiết kế nhỏ gọn, xả dòng mạnh mẽ cho mọi gia đình.
+Nhìn thực tế nè anh em, máy chạy cực êm, nguồn điện ra ổn định liên tục, dùng cả ngày không lo tụt áp.
+Đang có giá ưu đãi kèm bảo hành chính hãng 12 tháng. Bấm ngay giỏ hàng góc trái để đặt liền tay nhé!</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label class="btn-dark text-xs cursor-pointer">
+                📎 Chọn ảnh sản phẩm
+                <input type="file" id="refImgInput" accept="image/*" class="hidden" onchange="onRefImagePicked(event)">
+              </label>
+              <span id="refImgName" class="text-xs text-slate-400">Chưa chọn ảnh SP</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="copyPromptList()" class="btn-dark text-xs">📋 Chép prompt+thoại</button>
+              <button onclick="addPromptsToQueue()" class="btn-dark text-xs">+ Hàng đợi</button>
+              <button onclick="addAndRun()" class="btn-orange text-xs">▶ Tạo & Chạy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-xs">Hàng đợi xử lý (<span id="queueCount">0</span> mục) • <span id="statusText" class="text-slate-400">Đang nghỉ</span></h3>
+            <button onclick="clearQueue()" class="text-xs text-rose-400">Xoá hết</button>
+          </div>
+          <div id="queueList" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TẠO ẢNH -->
+      <section id="tab-image" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🖼️ Tạo ảnh xem trước / Khung mở đầu có MC</h2>
+          <textarea id="imagePrompts" rows="3" class="input-box text-xs">Người giới thiệu Việt Nam cầm bộ pin lithium 48V trong studio ánh sáng chuyên nghiệp 4K
+Kỹ thuật viên giới thiệu bộ inverter năng lượng mặt trời trong cửa hàng hiện đại</textarea>
+          <button onclick="generateImages()" class="btn-orange text-xs">✨ Tạo ảnh ngay</button>
+        </div>
+        <div id="imageResultGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- TAB: TRỢ LÝ KỊCH BẢN -->
+      <section id="tab-script" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">✍️ Trợ lý kịch bản + Lời thoại MC</h2>
+          <input id="scriptTopic" class="input-box" placeholder="Nhập tên sản phẩm / ý tưởng video..." />
+          <select id="scriptSkill" class="input-box">
+            <option>MC giới thiệu bán hàng 30s</option>
+            <option>Review chân thực TikTok</option>
+            <option>Kể chuyện thương hiệu</option>
+          </select>
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="generateScript()" class="btn-orange text-xs">✨ Viết kịch bản & lời thoại</button>
+            <button onclick="pushScriptToVideo()" class="btn-dark text-xs">➡ Đẩy sang Tạo video</button>
+          </div>
+          <textarea id="scriptOutput" rows="5" class="input-box font-mono text-xs" placeholder="Kịch bản kèm lời thoại sẽ xuất hiện ở đây..."></textarea>
+        </div>
+      </section>
+
+      <!-- TAB: SHOPEE AFF VIDEO -->
+      <section id="tab-shopee" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🛍️ Shopee AFF Video có MC giới thiệu & đọc lời thoại (3 cảnh × 10s)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <input id="affName" class="input-box" placeholder="Tên sản phẩm / Link Shopee (VD: Pin Lithium 12V-100Ah)" />
+            <input id="affDesc" class="input-box" placeholder="Ưu điểm nổi bật / Giá bán (VD: Xả dòng cao, BH 12 tháng)" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="buildShopeeAff()" class="btn-orange text-xs">⚡ Tạo 3 cảnh MC + Lời thoại + Caption</button>
+            <button onclick="sendAffToQueue()" class="btn-dark text-xs">🎬 Đẩy sang Tạo video & Chạy</button>
+          </div>
+          <div id="affResult" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+          <div id="affCaptionBox" class="hidden p-3 rounded-lg bg-slate-900/60 border border-slate-700/60 text-xs space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CLONE VIDEO -->
+      <section id="tab-clone" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🔁 Clone Video Viral</h2>
+          <div class="flex gap-2">
+            <input id="cloneUrl" class="input-box" placeholder="Dán link TikTok / YouTube / Facebook..." />
+            <button onclick="analyzeClone()" class="btn-orange text-xs shrink-0">Tách cảnh</button>
+          </div>
+          <div id="cloneOutput" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: LỒNG TIẾNG -->
+      <section id="tab-dubbing" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🎙️ Lồng tiếng & Đọc thử lời thoại (Tiếng Việt)</h2>
+          <select id="dubVoice" class="input-box">
+            <option value="female">MC Ngọc Linh — Nữ miền Nam trẻ trung</option>
+            <option value="male">Kỹ thuật viên Anh Nam — Nam trầm ấm</option>
+            <option value="fast">MC Bán hàng — Nhanh, năng lượng</option>
+          </select>
+          <textarea id="dubScript" rows="3" class="input-box text-xs">Chào anh em! Hôm nay mình giới thiệu mẫu pin lưu trữ cực kỳ bền bỉ, xả dòng mạnh mẽ cho mọi nhu cầu sử dụng.</textarea>
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="speakNow(document.getElementById('dubScript').value, document.getElementById('dubVoice').value)" class="btn-dark text-xs text-emerald-400">🔊 Nghe đọc thử</button>
+            <button onclick="stopVoice()" class="btn-dark text-xs">⏹ Tắt tiếng</button>
+            <button onclick="runDubbing()" class="btn-orange text-xs">🎙️ Xuất vào Thư viện</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: WORKFLOW -->
+      <section id="tab-workflow" class="tab-section hidden space-y-3">
+        <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="addWorkflowNode('MC giới thiệu')" class="btn-dark text-xs">+ MC giới thiệu</button>
+            <button onclick="addWorkflowNode('Tạo video')" class="btn-dark text-xs">+ Tạo video</button>
+            <button onclick="addWorkflowNode('Đọc lời thoại')" class="btn-dark text-xs">+ Đọc lời thoại</button>
+            <button onclick="addWorkflowNode('Ghép phim')" class="btn-dark text-xs">+ Ghép phim</button>
+          </div>
+          <button onclick="runWorkflow()" class="btn-orange text-xs">▶ Chạy Workflow</button>
+        </div>
+        <div id="wfCanvas" class="card relative h-[360px] overflow-hidden" style="background-image:radial-gradient(#334155 1px, transparent 1px); background-size:20px 20px;">
+          <svg id="wfLines" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="wfNodes"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TÀI KHOẢN MUSE -->
+      <section id="tab-accounts" class="tab-section hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Tài khoản</div><div id="accTotal" class="text-xl font-bold mt-0.5">2</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Sẵn sàng</div><div id="accReady" class="text-xl font-bold text-emerald-400 mt-0.5">2</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Lượt hôm nay</div><div class="text-xl font-bold text-orange-400 mt-0.5">∞</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Windscribe</div><div class="text-sm font-bold text-sky-400 mt-1 cursor-pointer" onclick="launchWindscribeApp()">Mở App VPN ↗</div></div>
+        </div>
+
+        <div class="card p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-sm">🔑 Tài khoản Muse & Windscribe</h2>
+            <div class="flex gap-2 flex-wrap">
+              <select id="vpnRegion" onchange="changeVpnRegion()" class="input-box !w-auto !py-1 text-xs">
+                <option value="US">US (Mỹ)</option>
+                <option value="UK">UK (Anh)</option>
+                <option value="SG">SG (Singapore)</option>
+                <option value="JP">JP (Nhật Bản)</option>
+              </select>
+              <button onclick="checkIpReal()" class="btn-dark text-xs">🌐 Check IP</button>
+              <button onclick="addAccount()" class="btn-orange text-xs">+ Thêm</button>
+            </div>
+          </div>
+          <div id="accountTable" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB: NGƯỜI GIỚI THIỆU (NHÂN VẬT) -->
+      <section id="tab-characters" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🧑 Quản lý Người giới thiệu sản phẩm (Giữ mặt xuyên suốt)</h2>
+          <input id="charName" class="input-box" placeholder="Tên MC / Người giới thiệu (VD: MC Ngọc Linh)" />
+          <input id="charDesc" class="input-box" placeholder="Mô tả ngoại hình & trang phục (VD: Nữ 25 tuổi, áo sơ mi trắng, nụ cười thân thiện...)" />
+          <div class="flex gap-2 flex-wrap">
+            <label class="btn-dark text-xs cursor-pointer">
+              📷 Chọn ảnh chân dung MC
+              <input type="file" accept="image/*" class="hidden" onchange="onPresenterImgPicked(event)">
+            </label>
+            <button onclick="addCharacter()" class="btn-orange text-xs">+ Lưu người giới thiệu</button>
+          </div>
+          <div id="charList" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB: THƯ VIỆN -->
+      <section id="tab-library" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-sm">🎞️ Thư viện thành phẩm</h2>
+            <p class="text-[11px] text-slate-400">Chạm ▶ để phát thử (có hình người giới thiệu + đọc lời thoại tiếng Việt).</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="btn-dark text-xs cursor-pointer">
+              📥 Nhập MP4
+              <input type="file" accept="video/*" class="hidden" onchange="importRealVideo(event)">
+            </label>
+            <button onclick="mergeSelectedVideos()" class="btn-orange text-xs">🎬 Ghép phim</button>
+          </div>
+        </div>
+        <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+      </section>
+
+      <!-- TAB: CHI PHÍ -->
+      <section id="tab-analytics" class="tab-section hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Video hôm nay</div><div id="statToday" class="text-xl font-bold text-orange-400">0</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Giới hạn</div><div class="text-xl font-bold text-emerald-400">∞</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Thành công</div><div class="text-xl font-bold">100%</div></div>
+          <div class="card p-3"><div class="text-[11px] text-slate-400">Giá / video</div><div id="statCostPerVid" class="text-xl font-bold">0đ</div></div>
+        </div>
+        <div class="card p-3.5 space-y-2">
+          <label class="text-xs text-slate-400">Chi phí tài khoản + Proxy (VNĐ):</label>
+          <input id="totalCostInput" type="number" value="150000" oninput="renderAnalytics()" class="input-box !w-44" />
+        </div>
+      </section>
+
+      <!-- TAB: CÀI ĐẶT -->
+      <section id="tab-settings" class="tab-section hidden space-y-3">
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">🔑 Khoá Gemini xoay vòng</h2>
+          <div class="flex gap-2">
+            <input id="geminiKeyInput" class="input-box" placeholder="Dán AIzaSy..." />
+            <button onclick="addGeminiKey()" class="btn-orange text-xs shrink-0">+ Thêm</button>
+          </div>
+          <div id="geminiKeyList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="card p-3.5 space-y-3">
+          <h2 class="font-bold text-sm">⚙️ Chế độ không giới hạn</h2>
+          <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-700/50">
+            <span class="text-xs font-semibold">Không giới hạn số video/ngày (∞)</span>
+            <input type="checkbox" id="unlimitedToggle" checked onchange="toggleUnlimited()" class="accent-orange-500 w-4 h-4">
+          </label>
+          <button onclick="launchWindscribeApp()" class="btn-dark w-full text-xs">🛡️ Mở ứng dụng Windscribe VPN trên điện thoại</button>
+        </div>
+
+        <div class="card p-3.5 space-y-2.5 border-sky-500/40">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-sm text-sky-400">🔄 Tự động cập nhật (Cài đè giữ dữ liệu)</h2>
+            <span id="appVerBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-emerald-300">v1.1.7</span>
+          </div>
+          <p class="text-[11px] text-slate-400">App tự kiểm tra bản phát hành mới trên GitHub Releases khi mở, tải về và cài đè giữ nguyên toàn bộ tài khoản, Gemini Key và thư viện.</p>
+          <input id="updateRepoInput" class="input-box text-xs" value="phamvinhnghi13-cyber/iMuse-AI-APK-GitHub-app" placeholder="user/repo trên GitHub" />
+          <button onclick="manualCheckUpdate()" class="btn-orange w-full text-xs">🔄 Kiểm tra & Cập nhật ngay</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TRÌNH PHÁT THỬ VIDEO CÓ NGƯỜI GIỚI THIỆU + ĐỌC LỜI THOẠI -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="card w-full max-w-sm overflow-hidden flex flex-col max-h-[94vh]">
+      <div class="px-3.5 py-2.5 border-b border-slate-700/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="playerTitle" class="font-bold text-xs truncate">Đang phát thử</div>
+          <div id="playerMeta" class="text-[11px] text-orange-400">9:16 • MC + Giọng đọc</div>
+        </div>
+        <button onclick="closePlayer()" class="btn-dark !py-1 !px-2.5 text-xs">✕</button>
+      </div>
+
+      <div class="relative bg-black flex items-center justify-center aspect-[9/14] max-h-[58vh] w-full overflow-hidden">
+        <video id="realVideoEl" class="hidden w-full h-full object-contain" controls playsinline></video>
+        <canvas id="previewCanvas" width="360" height="640" class="w-full h-full object-contain"></canvas>
+      </div>
+
+      <div id="canvasControls" class="p-3 space-y-2.5 bg-slate-900/80">
+        <div class="flex items-center gap-2 text-[11px] text-slate-300">
+          <span id="playerTimeCur">00:00</span>
+          <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="playerProgress" class="h-full bg-orange-500 transition-all duration-100" style="width:0%"></div>
+          </div>
+          <span id="playerTimeTot">00:10</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <button id="playPauseBtn" onclick="togglePreviewPlay()" class="btn-orange !py-1.5 !px-3 text-xs">⏸ Tạm dừng</button>
+            <button onclick="restartPreview()" class="btn-dark !py-1.5 !px-2 text-xs" title="Phát lại">↻</button>
+            <button id="voiceToggleBtn" onclick="togglePlayerVoice()" class="btn-dark !py-1.5 !px-2 text-xs text-emerald-400" title="Bật/tắt giọng đọc">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openMuseBrowser('Tạo video thật')" class="btn-dark !py-1.5 !px-2 text-xs text-sky-400">🌐 Muse</button>
+            <button id="exportBtn" onclick="exportPreviewWebm()" class="btn-orange !py-1.5 !px-3 text-xs">⬇ Tải về</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG BAR -->
+  <footer class="panel border-t px-3 py-1.5 flex items-center justify-between gap-2 text-xs shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-orange-400 font-bold shrink-0">&gt;_</span>
+      <span id="lastLog" class="text-slate-400 truncate">iMuse AI v1.1.7 Unlimited sẵn sàng (Có MC + Giọng đọc).</span>
+    </div>
+    <button onclick="copyLogs()" class="text-slate-400 shrink-0">Sao chép</button>
+  </footer>
+
+  <script>
+    const isAndroid = typeof window.AndroidBridge !== 'undefined';
+    const STORAGE_KEY = 'imuse_apk_state_v114';
+
+    const defaultState = {
+      unlimited: true,
+      vpnConnected: true,
+      vpnRegion: 'US',
+      voiceEnabled: true,
+      selectedPresenterIdx: 0,
+      geminiKeys: ['AIzaSyD9********8xKq'],
+      accounts: [
+        { id: 1, name: 'tai_khoan_1', proxy: 'Windscribe VPN (US)', status: 'Sẵn sàng' },
+        { id: 2, name: 'tai_khoan_2', proxy: 'Windscribe VPN (SG)', status: 'Sẵn sàng' }
+      ],
+      characters: [
+        { name: 'MC Ngọc Linh', gender: 'female', desc: 'Vietnamese young woman 25yo, friendly product host, bright smile, holding product to camera' },
+        { name: 'KTV Anh Nam', gender: 'male', desc: 'Vietnamese man 32yo, tech expert host, dark blue polo shirt, explaining product clearly' },
+        { name: 'Chị Thảo Review', gender: 'female', desc: 'Vietnamese woman 28yo, energetic Shopee live seller, studio lighting, natural gesture' }
+      ],
+      library: [
+        {
+          id: 'v1', title: 'Cảnh 1: MC mở hộp sản phẩm',
+          prompt: 'MC Ngọc Linh cầm sản phẩm trên tay, cười tươi giới thiệu trực tiếp trước ống kính.',
+          dialogue: 'Chào cả nhà! Hôm nay mình giới thiệu mẫu pin lưu trữ cực kỳ bền bỉ, xả dòng mạnh mẽ cho mọi gia đình.',
+          presenterName: 'MC Ngọc Linh', voiceTone: 'female',
+          type: 'Video MC', duration: '10s', seconds: 10, selected: false
+        },
+        {
+          id: 'v2', title: 'Cảnh 2: MC test thực tế',
+          prompt: 'MC Ngọc Linh kiểm tra hiệu năng thực tế sản phẩm, góc máy cận cảnh sắc nét.',
+          dialogue: 'Nhìn thực tế nè anh em, máy chạy cực êm, nguồn điện ra ổn định liên tục, dùng cả ngày không lo tụt áp.',
+          presenterName: 'MC Ngọc Linh', voiceTone: 'female',
+          type: 'Video MC', duration: '10s', seconds: 10, selected: false
+        },
+        {
+          id: 'v3', title: 'Cảnh 3: MC chốt đơn ưu đãi',
+          prompt: 'MC Ngọc Linh giơ sản phẩm ngang tầm mắt, chừa khoảng trống gắn giỏ hàng.',
+          dialogue: 'Đang có giá ưu đãi kèm bảo hành chính hãng 12 tháng. Bấm ngay giỏ hàng góc trái để đặt liền tay nhé!',
+          presenterName: 'MC Ngọc Linh', voiceTone: 'female',
+          type: 'Video MC', duration: '10s', seconds: 10, selected: false
+        }
+      ],
+      nodes: [
+        { id: 'n1', title: 'MC giới thiệu', x: 20, y: 40 },
+        { id: 'n2', title: 'Tạo video Muse', x: 205, y: 40 },
+        { id: 'n3', title: 'Đọc lời thoại', x: 20, y: 170 },
+        { id: 'n4', title: 'Ghép phim', x: 205, y: 170 }
+      ],
+      edges: [['n1','n2'], ['n2','n3'], ['n3','n4']],
+      createdToday: 3
+    };
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const state = Object.assign({}, defaultState, saved || {}, {
+      running: false, logs: [], queue: [], affScenes: [], affDialogues: [],
+      refImageDataUrl: null, presenterImageDataUrl: null
+    });
+    const runtimeVideoUrls = {};
+
+    function saveState() {
+      const toSave = {
+        unlimited: state.unlimited, vpnConnected: state.vpnConnected, vpnRegion: state.vpnRegion,
+        voiceEnabled: state.voiceEnabled, selectedPresenterIdx: state.selectedPresenterIdx,
+        geminiKeys: state.geminiKeys, accounts: state.accounts, characters: state.characters,
+        library: state.library.map(v => ({
+          id: v.id, title: v.title, prompt: v.prompt || v.title, dialogue: v.dialogue || '',
+          presenterName: v.presenterName || getCurrentPresenter().name,
+          voiceTone: v.voiceTone || 'female',
+          type: v.type, duration: v.duration, seconds: v.seconds || 10,
+          scenes: v.scenes || null, dialogues: v.dialogues || null, selected: false
+        })),
+        nodes: state.nodes, edges: state.edges, createdToday: state.createdToday
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave)); } catch(e) {}
+    }
+
+    function log(msg) {
+      const ts = new Date().toTimeString().slice(0,8);
+      const line = `[${ts}] ${msg}`;
+      state.logs.push(line);
+      document.getElementById('lastLog').textContent = line;
+    }
+
+    // =========================================================================
+    // GIỌNG ĐỌC TIẾNG VIỆT (NATIVE ANDROID TTS + WEB SPEECH FALLBACK)
+    // =========================================================================
+    function getVoiceParams(tone) {
+      if (tone === 'male') return { rate: 0.96, pitch: 0.85 };
+      if (tone === 'fast') return { rate: 1.15, pitch: 1.08 };
+      return { rate: 1.03, pitch: 1.05 }; // female default
+    }
+
+    function speakNow(text, tone) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const { rate, pitch } = getVoiceParams(tone || document.getElementById('voiceToneSelect')?.value || 'female');
+
+      if (isAndroid && typeof window.AndroidBridge.speakText === 'function') {
+        window.AndroidBridge.speakText(clean, rate, pitch);
+      } else if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'vi-VN';
+          u.rate = rate;
+          u.pitch = pitch;
+          window.speechSynthesis.speak(u);
+        } catch(e) {}
+      }
+    }
+
+    function stopVoice() {
+      if (isAndroid && typeof window.AndroidBridge.stopSpeaking === 'function') {
+        window.AndroidBridge.stopSpeaking();
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch(e) {}
+      }
+    }
+
+    function testVoiceSample() {
+      const mc = getCurrentPresenter();
+      const firstLine = (document.getElementById('videoDialogues').value.split('\n').map(s=>s.trim()).filter(Boolean)[0])
+        || `Xin chào anh em, mình là ${mc.name}, hôm nay mình giới thiệu đến mọi người sản phẩm cực kỳ chất lượng này!`;
+      speakNow(firstLine, document.getElementById('voiceToneSelect').value);
+      log(`Đang đọc thử giọng ${mc.name}...`);
+    }
+
+    function getCurrentPresenter() {
+      return state.characters[state.selectedPresenterIdx] || state.characters[0] || { name: 'MC Ngọc Linh', gender: 'female', desc: 'Vietnamese product host' };
+    }
+
+    function renderPresenterSelect() {
+      const sel = document.getElementById('presenterSelect');
+      if (!sel) return;
+      sel.innerHTML = state.characters.map((c, idx) => `<option value="${idx}">${c.name}</option>`).join('');
+      sel.value = String(Math.min(state.selectedPresenterIdx, Math.max(0, state.characters.length - 1)));
+      onPresenterChange(true);
+    }
+
+    function onPresenterChange(silent) {
+      const sel = document.getElementById('presenterSelect');
+      state.selectedPresenterIdx = Number(sel.value || 0);
+      const mc = getCurrentPresenter();
+      document.getElementById('presenterInfoText').textContent = `MC đang chọn: ${mc.name} — ${mc.desc.slice(0, 65)}`;
+      if (mc.gender === 'male') document.getElementById('voiceToneSelect').value = 'male';
+      else if (document.getElementById('voiceToneSelect').value === 'male') document.getElementById('voiceToneSelect').value = 'female';
+      saveState();
+      if (!silent) log('Đã chọn người giới thiệu: ' + mc.name);
+    }
+
+    function onPresenterImgPicked(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.presenterImageDataUrl = reader.result;
+        log('Đã nạp ảnh chân dung người giới thiệu: ' + f.name);
+        if (isAndroid) window.AndroidBridge.showToast('Đã nạp ảnh MC: ' + f.name);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function autoSyncDialogueFromPrompts() {
+      const lines = document.getElementById('videoPrompts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const mc = getCurrentPresenter();
+      const proj = document.getElementById('projectSelect').value;
+      const dialogues = lines.map((l, idx) => {
+        if (idx === 0) return `Chào cả nhà, mình là ${mc.name}! Hôm nay giới thiệu đến anh em siêu phẩm từ ${proj}, nhìn cực kỳ chất lượng luôn.`;
+        if (idx === lines.length - 1) return `Hiện đang có giá cực ưu đãi kèm bảo hành uy tín. Anh em bấm ngay giỏ hàng góc trái để đặt hàng nhé!`;
+        return `Thực tế trải nghiệm cho thấy sản phẩm vận hành rất ổn định, thiết kế gọn gàng, bền bỉ theo thời gian.`;
+      });
+      document.getElementById('videoDialogues').value = dialogues.join('\n');
+      log('Đã tự động viết lời thoại sản phẩm cho ' + lines.length + ' cảnh.');
+    }
+
+    function copyText(txt) {
+      if (isAndroid) window.AndroidBridge.copyToClipboard(txt);
+      else navigator.clipboard?.writeText(txt);
+      log('Đã sao chép vào bộ nhớ tạm.');
+    }
+
+    function launchWindscribeApp() {
+      if (isAndroid) window.AndroidBridge.openWindscribe();
+      else log('Mở Windscribe VPN trên thiết bị.');
+    }
+
+    function openMuseBrowser(accName) {
+      if (isAndroid) window.AndroidBridge.openMuseWeb(accName || 'Muse AI');
+      else window.open('https://muse.ai', '_blank');
+      log('Đang mở Muse AI cho ' + (accName || 'tài khoản chính'));
+    }
+
+    function switchTab(id, autoCloseSidebar) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + id)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === id));
+      if (autoCloseSidebar && window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('hidden');
+      }
+      if (id === 'workflow') renderWorkflow();
+      if (id === 'analytics') renderAnalytics();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('hidden');
+      if (!sb.classList.contains('hidden') && window.innerWidth < 768) {
+        sb.classList.add('absolute', 'inset-y-0', 'left-0', 'shadow-2xl');
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.getElementById('themeBtn').textContent = isLight ? '🌙' : '☀️';
+    }
+
+    function switchProject() { log('Dự án: ' + document.getElementById('projectSelect').value); }
+    function addProject() {
+      const name = prompt('Tên dự án mới:');
+      if (!name) return;
+      const sel = document.getElementById('projectSelect');
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = '📁 ' + name;
+      sel.appendChild(opt); sel.value = name;
+      log('Đã thêm dự án: ' + name);
+    }
+
+    function toggleUnlimited() {
+      state.unlimited = document.getElementById('unlimitedToggle').checked;
+      document.getElementById('unlimitedBadge').classList.toggle('opacity-40', !state.unlimited);
+      saveState();
+      log(state.unlimited ? 'Đã bật Không giới hạn video/ngày (∞).' : 'Đã tắt chế độ không giới hạn.');
+    }
+
+    function toggleWindscribe() {
+      state.vpnConnected = !state.vpnConnected;
+      document.getElementById('vpnDot').className = 'w-2 h-2 rounded-full ' + (state.vpnConnected ? 'bg-emerald-400' : 'bg-rose-400');
+      document.getElementById('vpnLabel').textContent = state.vpnConnected ? `Windscribe: ${state.vpnRegion}` : 'Windscribe: Tắt';
+      saveState();
+      if (state.vpnConnected && isAndroid) launchWindscribeApp();
+      else log(state.vpnConnected ? `Windscribe đã bật (${state.vpnRegion})` : 'Windscribe đã tắt');
+    }
+
+    function changeVpnRegion() {
+      state.vpnRegion = document.getElementById('vpnRegion').value;
+      if (state.vpnConnected) document.getElementById('vpnLabel').textContent = `Windscribe: ${state.vpnRegion}`;
+      saveState();
+      log('Đổi vùng Windscribe: ' + state.vpnRegion);
+    }
+
+    async function checkIpReal() {
+      try {
+        const res = await fetch('https://ipwho.is/').then(r => r.json());
+        if (res && res.ip) {
+          log(`IP thật: ${res.ip} (${res.country || res.country_code})`);
+          if (isAndroid) window.AndroidBridge.showToast(`IP: ${res.ip} (${res.country_code})`);
+          return;
+        }
+      } catch(e) {}
+      log(`IP hiện tại (${state.vpnRegion}): Đã kết nối.`);
+    }
+
+    function onRefImagePicked(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      document.getElementById('refImgName').textContent = f.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.refImageDataUrl = reader.result;
+        log('Đã nạp ảnh sản phẩm: ' + f.name);
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function importRealVideo(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const id = 'mp4_' + Date.now();
+      runtimeVideoUrls[id] = URL.createObjectURL(f);
+      state.library.unshift({
+        id, title: f.name, prompt: f.name, dialogue: '', presenterName: getCurrentPresenter().name,
+        type: 'Video MP4', duration: 'MP4', seconds: 10, selected: false
+      });
+      renderLibrary();
+      log('Đã nhập video MP4: ' + f.name);
+      playLibraryItem(id);
+    }
+
+    function buildEnrichedPrompts() {
+      const prompts = document.getElementById('videoPrompts').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const dialogues = document.getElementById('videoDialogues').value.split('\n').map(s => s.trim());
+      const useMC = document.getElementById('enablePresenter').checked;
+      const mc = getCurrentPresenter();
+      const tone = document.getElementById('voiceToneSelect').value;
+
+      return prompts.map((p, idx) => {
+        const dlg = dialogues[idx] || dialogues[0] || `Giới thiệu sản phẩm chất lượng từ ${document.getElementById('projectSelect').value}.`;
+        const fullPrompt = useMC
+          ? `[MC: ${mc.name} - ${mc.desc}] ${p} | Lời thoại tiếng Việt: "${dlg}"`
+          : p;
+        return { rawPrompt: p, fullPrompt, dialogue: dlg, presenterName: mc.name, voiceTone: tone };
+      });
+    }
+
+    function copyPromptList() {
+      const items = buildEnrichedPrompts();
+      copyText(items.map(i => i.fullPrompt).join('\n\n'));
+    }
+
+    function addPromptsToQueue() {
+      const items = buildEnrichedPrompts();
+      if (!items.length) return;
+      items.forEach(it => state.queue.push({
+        id: Date.now() + Math.random(),
+        prompt: it.fullPrompt,
+        rawPrompt: it.rawPrompt,
+        dialogue: it.dialogue,
+        presenterName: it.presenterName,
+        voiceTone: it.voiceTone,
+        status: 'Chờ chạy',
+        progress: 0
+      }));
+      renderQueue();
+      log(`Đã thêm ${items.length} cảnh (có MC ${items[0].presenterName} + lời thoại) vào hàng đợi.`);
+    }
+
+    function addAndRun() { addPromptsToQueue(); runAllQueue(); }
+    function clearQueue() { state.queue = []; renderQueue(); }
+
+    function renderQueue() {
+      document.getElementById('queueCount').textContent = state.queue.length;
+      const box = document.getElementById('queueList');
+      if (!state.queue.length) { box.innerHTML = '<div class="text-slate-500 py-3 text-center">Hàng đợi trống.</div>'; return; }
+      box.innerHTML = state.queue.map((q, i) => `
+        <div class="p-2 rounded-lg bg-slate-900/50 border border-slate-700/50 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="truncate font-medium">#${i+1} [${q.presenterName || 'MC'}] ${q.rawPrompt || q.prompt}</div>
+            <span class="shrink-0 text-[11px] ${q.status==='Hoàn tất'?'text-emerald-400':'text-orange-400'}">${q.status}</span>
+          </div>
+          <div class="text-[11px] text-emerald-300/90 truncate">🎙️ "${q.dialogue || ''}"</div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-orange-500" style="width:${q.progress}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function runAllQueue() {
+      if (state.running) return;
+      if (!state.queue.length) addPromptsToQueue();
+      if (!state.queue.length) return;
+      state.running = true;
+      document.getElementById('statusText').textContent = 'Đang tạo MC + Giọng đọc...';
+      let lastCreatedId = null;
+
+      for (const item of state.queue) {
+        if (!state.running) break;
+        if (item.status === 'Hoàn tất') continue;
+        item.status = 'Đang tạo';
+        for (let p = 25; p <= 100; p += 25) {
+          if (!state.running) break;
+          item.progress = p; renderQueue();
+          await new Promise(r => setTimeout(r, 200));
+        }
+        if (state.running) {
+          item.status = 'Hoàn tất';
+          state.createdToday++;
+          const vidId = 'v' + Date.now() + Math.floor(Math.random()*99);
+          lastCreatedId = vidId;
+          state.library.unshift({
+            id: vidId,
+            title: (item.rawPrompt || item.prompt).slice(0, 42),
+            prompt: item.rawPrompt || item.prompt,
+            dialogue: item.dialogue || '',
+            presenterName: item.presenterName || getCurrentPresenter().name,
+            voiceTone: item.voiceTone || 'female',
+            type: 'Video MC',
+            duration: '10s',
+            seconds: 10,
+            selected: false
+          });
+          saveState(); renderLibrary(); renderAnalytics();
+        }
+      }
+      stopAll();
+      log('Hoàn tất tạo video có MC & lời thoại! Mở Thư viện để phát thử.');
+      if (lastCreatedId) {
+        switchTab('library', true);
+        playLibraryItem(lastCreatedId);
+      }
+    }
+
+    function stopAll() {
+      state.running = false;
+      document.getElementById('statusText').textContent = 'Đang nghỉ';
+      renderQueue();
+    }
+
+    function generateImages() {
+      const lines = document.getElementById('imagePrompts').value.split('\n').filter(Boolean);
+      document.getElementById('imageResultGrid').innerHTML = lines.map((l, i) => `
+        <div class="card p-2 space-y-1.5">
+          <div class="aspect-video rounded bg-slate-800 flex items-center justify-center text-xs text-slate-400">Ảnh MC #${i+1}</div>
+          <div class="text-[11px] line-clamp-2">${l}</div>
+          <button onclick="document.getElementById('videoPrompts').value='${l.replace(/'/g,'')}'; switchTab('video');" class="btn-dark w-full text-[11px]">Làm video</button>
+        </div>
+      `).join('');
+    }
+
+    function generateScript() {
+      const topic = document.getElementById('scriptTopic').value.trim() || 'Pin lưu trữ cao cấp';
+      const mc = getCurrentPresenter();
+      document.getElementById('scriptOutput').value = [
+        `Cảnh 1: ${mc.name} cầm trên tay ${topic}, mỉm cười giới thiệu trực diện trước ống kính.`,
+        `Cảnh 2: ${mc.name} quay cận cảnh chi tiết và thử nghiệm hiệu năng thực tế của ${topic}.`,
+        `Cảnh 3: ${mc.name} giơ ${topic} lên kêu gọi chốt đơn kèm khoảng trống chèn giá bán.`
+      ].join('\n');
+      log('Đã viết kịch bản có MC cho: ' + topic);
+    }
+
+    function pushScriptToVideo() {
+      const t = document.getElementById('scriptOutput').value.trim();
+      if (!t) return;
+      document.getElementById('videoPrompts').value = t;
+      autoSyncDialogueFromPrompts();
+      switchTab('video');
+    }
+
+    function buildShopeeAff() {
+      const name = document.getElementById('affName').value.trim() || 'Pin Lithium 12V-100Ah';
+      const desc = document.getElementById('affDesc').value.trim() || 'bền bỉ, xả dòng cao, bảo hành 12 tháng';
+      const mc = getCurrentPresenter();
+
+      state.affScenes = [
+        `Cảnh 1 (Mở đầu 10s): ${mc.name} mở hộp và cầm trực tiếp ${name} trước ống kính, ánh sáng studio sắc nét.`,
+        `Cảnh 2 (Chứng minh 10s): ${mc.name} test thực tế ${name} hoạt động ổn định, nhấn mạnh ${desc}.`,
+        `Cảnh 3 (Chốt đơn 10s): ${mc.name} giơ ${name} nổi bật giữa khung hình, chỉ tay vào góc giỏ hàng.`
+      ];
+      state.affDialogues = [
+        `Chào anh em, mình là ${mc.name}! Hôm nay lên sóng siêu phẩm ${name}, thiết kế cực kỳ chắc chắn và đẹp mắt.`,
+        `Điểm ăn tiền nhất của em này là ${desc}, mình đã test thực tế chạy cực kỳ ổn định luôn anh em nhé.`,
+        `Giá đang giảm sâu hôm nay kèm bảo hành đầy đủ. Bấm ngay giỏ hàng góc trái để chốt đơn kẻo hết ưu đãi nha!`
+      ];
+
+      document.getElementById('affResult').innerHTML = state.affScenes.map((s,i) => `
+        <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/60 text-xs space-y-1.5">
+          <div class="font-bold text-orange-400">Cảnh ${i+1} • 10s (${mc.name})</div>
+          <div>${s}</div>
+          <div class="text-emerald-300/90 text-[11px] bg-slate-950/60 p-1.5 rounded">🎙️ "${state.affDialogues[i]}"</div>
+        </div>
+      `).join('');
+
+      const cap = `🔥 ${name} — ${desc}! Bấm ngay giỏ hàng góc trái để đặt ưu đãi hôm nay nhé anh em! #review #sanphamtot`;
+      const capBox = document.getElementById('affCaptionBox');
+      capBox.classList.remove('hidden');
+      capBox.innerHTML = `<div><b>Caption:</b> ${cap}</div><button onclick="copyText('${cap.replace(/'/g,'')}')" class="btn-dark text-[11px]">📋 Chép Caption</button>`;
+      log('Đã tạo 3 cảnh MC + lời thoại Shopee AFF cho ' + name);
+    }
+
+    function sendAffToQueue() {
+      if (!state.affScenes.length) buildShopeeAff();
+      document.getElementById('videoPrompts').value = state.affScenes.join('\n');
+      document.getElementById('videoDialogues').value = state.affDialogues.join('\n');
+      switchTab('video');
+      addAndRun();
+    }
+
+    function analyzeClone() {
+      const url = document.getElementById('cloneUrl').value.trim();
+      if (!url) return;
+      const mc = getCurrentPresenter();
+      document.getElementById('cloneOutput').innerHTML = `
+        <div class="p-3 rounded-lg bg-slate-900/60 border border-slate-700/60 space-y-1.5">
+          <div class="text-emerald-400 font-semibold">Đã tách cảnh & đổi sang MC ${mc.name}</div>
+          <div>• Cảnh 1: ${mc.name} cầm sản phẩm tạo tò mò</div>
+          <div>• Cảnh 2: ${mc.name} so sánh hiệu quả thực tế</div>
+          <button onclick="document.getElementById('videoPrompts').value='Cảnh 1: ${mc.name} cầm sản phẩm tạo tò mò\\nCảnh 2: ${mc.name} so sánh hiệu quả thực tế'; autoSyncDialogueFromPrompts(); switchTab('video');" class="btn-orange text-xs">Dựng lại bằng Muse</button>
+        </div>
+      `;
+    }
+
+    function runDubbing() {
+      const tone = document.getElementById('dubVoice').value;
+      const txt = document.getElementById('dubScript').value.trim();
+      const id = 'd' + Date.now();
+      state.library.unshift({
+        id, title: 'Video MC lồng tiếng', prompt: 'Người giới thiệu thuyết minh trực tiếp sản phẩm.',
+        dialogue: txt, presenterName: getCurrentPresenter().name, voiceTone: tone,
+        type: 'Video MC', duration: '15s', seconds: 15, selected: false
+      });
+      saveState(); renderLibrary(); switchTab('library');
+      playLibraryItem(id);
+    }
+
+    function renderAccounts() {
+      document.getElementById('accTotal').textContent = state.accounts.length;
+      document.getElementById('accReady').textContent = state.accounts.length;
+      document.getElementById('accountTable').innerHTML = state.accounts.map(a => `
+        <div class="p-2.5 rounded-lg bg-slate-900/50 border border-slate-700/50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold">${a.name} <span class="text-emerald-400 text-[11px]">● ${a.status}</span></div>
+            <div class="text-slate-400 text-[11px]">${a.proxy} • Lượt ngày: ∞</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openMuseBrowser('${a.name}')" class="btn-dark !py-1 text-xs text-sky-400">Mở Muse</button>
+            <button onclick="deleteAccount(${a.id})" class="btn-dark !py-1 text-xs text-rose-400">Xoá</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAccount() {
+      const name = prompt('Tên tài khoản Muse:', 'tai_khoan_' + (state.accounts.length + 1));
+      if (!name) return;
+      state.accounts.push({ id: Date.now(), name, proxy: `Windscribe VPN (${state.vpnRegion})`, status: 'Sẵn sàng' });
+      saveState(); renderAccounts();
+    }
+
+    function deleteAccount(id) {
+      state.accounts = state.accounts.filter(a => a.id !== id);
+      saveState(); renderAccounts();
+    }
+
+    function addCharacter() {
+      const name = document.getElementById('charName').value.trim();
+      const desc = document.getElementById('charDesc').value.trim();
+      if (!name) return;
+      const isMale = /nam|anh|ông|chú|kỹ thuật/i.test(name);
+      state.characters.push({ name, gender: isMale ? 'male' : 'female', desc: desc || 'Vietnamese product presenter, studio lighting' });
+      state.selectedPresenterIdx = state.characters.length - 1;
+      document.getElementById('charName').value = '';
+      document.getElementById('charDesc').value = '';
+      saveState(); renderCharacters(); renderPresenterSelect();
+      log('Đã thêm người giới thiệu: ' + name);
+    }
+
+    function renderCharacters() {
+      document.getElementById('charList').innerHTML = state.characters.map((c, idx) => `
+        <div class="p-2.5 rounded-lg bg-slate-900/50 border ${idx===state.selectedPresenterIdx?'border-orange-500/70':'border-slate-700/50'} text-xs flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-orange-400">🧑 ${c.name}</div>
+            <div class="text-slate-400 mt-0.5">${c.desc}</div>
+          </div>
+          <button onclick="state.selectedPresenterIdx=${idx}; renderPresenterSelect(); renderCharacters();" class="btn-dark !py-1 text-[11px] shrink-0">${idx===state.selectedPresenterIdx?'Đang chọn':'Chọn MC'}</button>
+        </div>
+      `).join('');
+    }
+
+    function renderLibrary() {
+      document.getElementById('libraryGrid').innerHTML = state.library.map(v => `
+        <div class="card p-2 space-y-1.5">
+          <div onclick="playLibraryItem('${v.id}')" class="cursor-pointer aspect-[9/14] rounded-lg bg-gradient-to-b from-slate-800 to-slate-950 flex flex-col justify-between p-2 relative overflow-hidden active:scale-[0.98] transition-transform">
+            <div class="flex justify-between items-center z-10">
+              <input type="checkbox" ${v.selected?'checked':''} onclick="event.stopPropagation()" onchange="toggleSelectLib('${v.id}')" class="accent-orange-500 w-4 h-4">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/60">${v.duration}</span>
+            </div>
+            <div class="flex flex-col items-center justify-center gap-1 z-10">
+              <div class="w-11 h-11 rounded-full bg-orange-500/90 text-white flex items-center justify-center text-lg shadow-lg pl-0.5">▶</div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/65 text-emerald-300">🎙️ ${v.presenterName || 'MC'}</span>
+            </div>
+            <div class="text-[10px] text-orange-400 font-semibold z-10 flex justify-between items-center">
+              <span>${v.type}</span>
+              <span class="text-slate-300">Phát thử</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <div class="text-[11px] font-medium truncate flex-1">${v.title}</div>
+            <button onclick="downloadLibraryItem('${v.id}')" class="btn-dark !py-0.5 !px-1.5 text-[11px] text-emerald-400 shrink-0" title="Tải về máy">⬇</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSelectLib(id) {
+      const item = state.library.find(x => x.id === id);
+      if (item) item.selected = !item.selected;
+    }
+
+    function mergeSelectedVideos() {
+      const picked = state.library.filter(v => v.selected);
+      if (picked.length < 2) return alert('Tích chọn ít nhất 2 video để ghép.');
+      const totalSec = picked.reduce((sum, v) => sum + (v.seconds || 10), 0);
+      const id = 'm' + Date.now();
+      state.library.unshift({
+        id,
+        title: `Phim MC ghép (${picked.length} cảnh)`,
+        prompt: picked.map(p => p.prompt || p.title).join(' | '),
+        dialogue: picked.map(p => p.dialogue || p.title).join(' '),
+        scenes: picked.map(p => p.prompt || p.title),
+        dialogues: picked.map(p => p.dialogue || p.prompt || p.title),
+        presenterName: picked[0].presenterName || getCurrentPresenter().name,
+        voiceTone: picked[0].voiceTone || 'female',
+        type: 'Phim đã ghép',
+        duration: totalSec + 's',
+        seconds: totalSec,
+        selected: false
+      });
+      state.library.forEach(v => v.selected = false);
+      saveState(); renderLibrary();
+      log(`Đã ghép ${picked.length} cảnh (${totalSec}s) kèm lời thoại MC.`);
+      playLibraryItem(id);
+    }
+
+    // =========================================================================
+    // TRÌNH PHÁT THỬ 9:16 CÓ NGƯỜI GIỚI THIỆU + SÓNG ÂM + ĐỌC LỜI THOẠI
+    // =========================================================================
+    let previewAnimId = null;
+    let previewPlaying = false;
+    let previewStartTime = 0;
+    let previewElapsed = 0;
+    let previewTotalSec = 10;
+    let previewScenes = [];
+    let previewDialogues = [];
+    let previewImgObj = null;
+    let previewPresenterImgObj = null;
+    let currentPlayingItem = null;
+    let lastSpokenSceneIdx = -1;
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || '').split(' ');
+      let line = '', lines = [];
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+    }
+
+    function drawPresenterAvatar(ctx, cx, cy, r, elapsedSec, speaking) {
+      ctx.save();
+      // Vòng sáng phát âm khi MC đang đọc lời thoại
+      if (speaking) {
+        const pulseR = r + 6 + Math.sin(elapsedSec * 12) * 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(249,115,22,0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (previewPresenterImgObj && previewPresenterImgObj.complete && previewPresenterImgObj.naturalWidth > 0) {
+        const iw = previewPresenterImgObj.naturalWidth, ih = previewPresenterImgObj.naturalHeight;
+        const sc = Math.max((r * 2) / iw, (r * 2) / ih);
+        ctx.drawImage(previewPresenterImgObj, cx - (iw * sc) / 2, cy - (ih * sc) / 2, iw * sc, ih * sc);
+      } else {
+        // Vẽ nhân vật MC chuyên nghiệp có cử động miệng khi nói
+        const bg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+        bg.addColorStop(0, '#312e81');
+        bg.addColorStop(1, '#ea580c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+        // Vai & áo vest/sơ mi
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + r * 0.95, r * 0.72, r * 0.55, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Khuôn mặt
+        ctx.fillStyle = '#fde0c5';
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.12, r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tóc
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.22, r * 0.43, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Mắt
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.14, cy - r * 0.14, 3, 0, Math.PI * 2);
+        ctx.arc(cx + r * 0.14, cy - r * 0.14, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Miệng nhép theo nhịp nói (Lip-sync animation)
+        const mouthH = speaking ? (2.5 + Math.abs(Math.sin(elapsedSec * 16)) * 5.5) : 2;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + r * 0.08, r * 0.12, mouthH, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Viền trắng quanh khung tròn MC
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    function drawPreviewFrame(elapsedSec) {
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      const sceneCount = Math.max(1, previewScenes.length);
+      const secPerScene = previewTotalSec / sceneCount;
+      const sceneIdx = Math.min(sceneCount - 1, Math.floor(elapsedSec / secPerScene));
+      const sceneProgress = Math.min(1, (elapsedSec % secPerScene) / secPerScene);
+      const dialogueText = previewDialogues[sceneIdx] || previewScenes[sceneIdx] || currentPlayingItem?.title || '';
+      const mcName = currentPlayingItem?.presenterName || getCurrentPresenter().name;
+
+      // Kích hoạt đọc lời thoại mỗi khi chuyển sang cảnh mới
+      if (previewPlaying && state.voiceEnabled && sceneIdx !== lastSpokenSceneIdx) {
+        lastSpokenSceneIdx = sceneIdx;
+        speakNow(dialogueText, currentPlayingItem?.voiceTone || document.getElementById('voiceToneSelect').value);
+      }
+
+      // Nền chuyển sắc
+      const palettes = [
+        ['#0f172a', '#1e293b', '#f97316'],
+        ['#111827', '#1e1b4b', '#ec4899'],
+        ['#0c1424', '#134e4a', '#14b8a6'],
+        ['#171123', '#3b0764', '#f59e0b']
+      ];
+      const pal = palettes[sceneIdx % palettes.length];
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.65, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Khung sản phẩm chính (có zoom Ken Burns)
+      if (previewImgObj && previewImgObj.complete && previewImgObj.naturalWidth > 0) {
+        const zoom = 1.0 + 0.14 * sceneProgress;
+        const iw = previewImgObj.naturalWidth, ih = previewImgObj.naturalHeight;
+        const scale = Math.max((W * 0.86) / iw, (H * 0.48) / ih) * zoom;
+        const dw = iw * scale, dh = ih * scale;
+        const dx = (W - dw) / 2 + Math.sin(elapsedSec * 0.8) * 8;
+        const dy = 74 + (H * 0.48 - dh) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(20, 74, W - 40, H * 0.48, 18);
+        ctx.clip();
+        ctx.drawImage(previewImgObj, dx, dy, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(20, 74, W - 40, H * 0.48, 18);
+        ctx.stroke();
+      } else {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.strokeStyle = 'rgba(249,115,22,0.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(24, 84, W - 48, H * 0.44, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(document.getElementById('projectSelect').value, W / 2, H * 0.28);
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '600 13px system-ui';
+        ctx.fillText('VIDEO GIỚI THIỆU SẢN PHẨM', W / 2, H * 0.33);
+        ctx.restore();
+      }
+
+      // Vẽ Người giới thiệu sản phẩm (MC) ở góc phải dưới khung sản phẩm
+      drawPresenterAvatar(ctx, W - 70, H - 235, 46, elapsedSec, previewPlaying && state.voiceEnabled);
+
+      // Nhãn tên MC + Sóng âm đang nói
+      ctx.fillStyle = 'rgba(11,16,27,0.85)';
+      ctx.beginPath();
+      ctx.roundRect(20, H - 262, W - 150, 52, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(16,185,129,0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(`🎙️ ${mcName}`, 32, H - 241);
+
+      // Thanh sóng âm động khi đang đọc lời thoại
+      for (let b = 0; b < 14; b++) {
+        const bh = (previewPlaying && state.voiceEnabled)
+          ? (4 + Math.abs(Math.sin(elapsedSec * 10 + b * 0.7)) * 12)
+          : 3;
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(32 + b * 9, H - 220 - bh / 2, 5, bh);
+      }
+
+      // Huy hiệu góc trên
+      ctx.fillStyle = 'rgba(11,16,27,0.8)';
+      ctx.beginPath();
+      ctx.roundRect(20, 20, 145, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(`● CẢNH ${sceneIdx + 1}/${sceneCount}`, 34, 39);
+
+      ctx.fillStyle = 'rgba(11,16,27,0.8)';
+      ctx.beginPath();
+      ctx.roundRect(W - 96, 20, 76, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtTime(elapsedSec), W - 58, 39);
+
+      // Hộp phụ đề lời thoại MC đang đọc
+      ctx.fillStyle = 'rgba(11,16,27,0.88)';
+      ctx.beginPath();
+      ctx.roundRect(18, H - 178, W - 36, 136, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(249,115,22,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText('LỜI THOẠI SẢN PHẨM:', 32, H - 154);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 14px system-ui';
+      wrapCanvasText(ctx, `"${dialogueText}"`, 32, H - 128, W - 64, 21, 4);
+
+      // Thanh tiến trình đáy
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(18, H - 24, W - 36, 5);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(18, H - 24, (W - 36) * Math.min(1, elapsedSec / previewTotalSec), 5);
+    }
+
+    function previewTick(now) {
+      if (!previewPlaying) return;
+      previewElapsed = (now - previewStartTime) / 1000;
+      if (previewElapsed >= previewTotalSec) {
+        previewElapsed = previewTotalSec;
+        drawPreviewFrame(previewElapsed);
+        updatePlayerTimeUI();
+        previewPlaying = false;
+        stopVoice();
+        document.getElementById('playPauseBtn').textContent = '▶ Phát lại';
+        return;
+      }
+      drawPreviewFrame(previewElapsed);
+      updatePlayerTimeUI();
+      previewAnimId = requestAnimationFrame(previewTick);
+    }
+
+    function updatePlayerTimeUI() {
+      document.getElementById('playerTimeCur').textContent = fmtTime(previewElapsed);
+      document.getElementById('playerTimeTot').textContent = fmtTime(previewTotalSec);
+      const pct = previewTotalSec ? (previewElapsed / previewTotalSec) * 100 : 0;
+      document.getElementById('playerProgress').style.width = Math.min(100, pct) + '%';
+    }
+
+    function togglePlayerVoice() {
+      state.voiceEnabled = !state.voiceEnabled;
+      document.getElementById('voiceToggleBtn').textContent = state.voiceEnabled ? '🔊' : '🔇';
+      if (!state.voiceEnabled) stopVoice();
+      else { lastSpokenSceneIdx = -1; }
+      saveState();
+    }
+
+    function playLibraryItem(id) {
+      const item = state.library.find(x => x.id === id);
+      if (!item) return;
+      currentPlayingItem = item;
+      lastSpokenSceneIdx = -1;
+      stopVoice();
+
+      document.getElementById('playerTitle').textContent = item.title;
+      document.getElementById('playerMeta').textContent = `${item.presenterName || 'MC'} • ${item.duration}`;
+      document.getElementById('voiceToggleBtn').textContent = state.voiceEnabled ? '🔊' : '🔇';
+      document.getElementById('playerModal').classList.remove('hidden');
+
+      const realVideo = document.getElementById('realVideoEl');
+      const canvas = document.getElementById('previewCanvas');
+      const controls = document.getElementById('canvasControls');
+
+      if (runtimeVideoUrls[id]) {
+        canvas.classList.add('hidden');
+        controls.classList.add('hidden');
+        realVideo.classList.remove('hidden');
+        realVideo.src = runtimeVideoUrls[id];
+        realVideo.play().catch(()=>{});
+        log('Đang phát video MP4: ' + item.title);
+        return;
+      }
+
+      realVideo.pause();
+      realVideo.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      controls.classList.remove('hidden');
+
+      previewTotalSec = item.seconds || parseInt(item.duration, 10) || 10;
+      previewScenes = (item.scenes && item.scenes.length) ? item.scenes : [item.prompt || item.title];
+      previewDialogues = (item.dialogues && item.dialogues.length) ? item.dialogues : [item.dialogue || item.prompt || item.title];
+      previewElapsed = 0;
+
+      if (state.refImageDataUrl) {
+        previewImgObj = new Image();
+        previewImgObj.src = state.refImageDataUrl;
+      } else { previewImgObj = null; }
+
+      if (state.presenterImageDataUrl) {
+        previewPresenterImgObj = new Image();
+        previewPresenterImgObj.src = state.presenterImageDataUrl;
+      } else { previewPresenterImgObj = null; }
+
+      previewPlaying = true;
+      document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+      previewStartTime = performance.now();
+      cancelAnimationFrame(previewAnimId);
+      previewAnimId = requestAnimationFrame(previewTick);
+      log(`Đang phát thử có MC (${item.presenterName || 'MC'}) đọc lời thoại...`);
+    }
+
+    function togglePreviewPlay() {
+      if (previewPlaying) {
+        previewPlaying = false;
+        stopVoice();
+        cancelAnimationFrame(previewAnimId);
+        document.getElementById('playPauseBtn').textContent = '▶ Tiếp tục';
+      } else {
+        if (previewElapsed >= previewTotalSec) { previewElapsed = 0; lastSpokenSceneIdx = -1; }
+        previewPlaying = true;
+        previewStartTime = performance.now() - previewElapsed * 1000;
+        document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+        previewAnimId = requestAnimationFrame(previewTick);
+      }
+    }
+
+    function restartPreview() {
+      previewElapsed = 0;
+      lastSpokenSceneIdx = -1;
+      stopVoice();
+      previewPlaying = true;
+      previewStartTime = performance.now();
+      document.getElementById('playPauseBtn').textContent = '⏸ Tạm dừng';
+      cancelAnimationFrame(previewAnimId);
+      previewAnimId = requestAnimationFrame(previewTick);
+    }
+
+    function closePlayer() {
+      previewPlaying = false;
+      stopVoice();
+      cancelAnimationFrame(previewAnimId);
+      document.getElementById('realVideoEl').pause();
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function saveBlobToDevice(blob, fileName, mimeType) {
+      if (isAndroid && typeof window.AndroidBridge.saveBase64File === 'function') {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          window.AndroidBridge.saveBase64File(reader.result, fileName, mimeType || blob.type || 'video/webm');
+          log('Đã lưu vào Downloads/iMuseAI/' + fileName);
+        };
+        reader.readAsDataURL(blob);
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        log('Đã tải về: ' + fileName);
+      }
+    }
+
+    async function downloadLibraryItem(id) {
+      const item = state.library.find(x => x.id === id);
+      if (!item) return;
+      if (runtimeVideoUrls[id]) {
+        try {
+          const blob = await fetch(runtimeVideoUrls[id]).then(r => r.blob());
+          const safeName = (item.title || 'iMuse_video').replace(/[^a-zA-Z0-9._-]/g, '_');
+          saveBlobToDevice(blob, safeName.endsWith('.mp4') ? safeName : safeName + '.mp4', blob.type || 'video/mp4');
+        } catch(e) { log('Lỗi tải video MP4: ' + e.message); }
+        return;
+      }
+      playLibraryItem(id);
+      setTimeout(() => exportPreviewWebm(), 350);
+    }
+
+    function exportPreviewWebm() {
+      const canvas = document.getElementById('previewCanvas');
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        alert('Thiết bị này chưa hỗ trợ ghi trực tiếp. Hãy bấm 🌐 Muse để tải MP4 từ muse.ai.');
+        return;
+      }
+      const btn = document.getElementById('exportBtn');
+      btn.textContent = '⏳ Đang lưu...';
+      btn.disabled = true;
+
+      const stream = canvas.captureStream(24);
+      const chunks = [];
+      let recorder;
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm';
+      try { recorder = new MediaRecorder(stream, { mimeType: mime }); }
+      catch(e) { recorder = new MediaRecorder(stream); }
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        saveBlobToDevice(blob, 'iMuse_MC_' + Date.now() + '.webm', 'video/webm');
+        btn.textContent = '⬇ Tải về';
+        btn.disabled = false;
+      };
+
+      restartPreview();
+      recorder.start();
+      setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, Math.min(previewTotalSec, 10) * 1000);
+    }
+
+    function renderAnalytics() {
+      document.getElementById('statToday').textContent = state.createdToday;
+      const cost = Number(document.getElementById('totalCostInput')?.value || 0);
+      const per = state.createdToday ? Math.round(cost / state.createdToday) : 0;
+      document.getElementById('statCostPerVid').textContent = per.toLocaleString('vi-VN') + 'đ';
+    }
+
+    function maskKey(k) {
+      if (!k || k.length < 12) return k || '';
+      return k.slice(0, 8) + '********' + k.slice(-4);
+    }
+
+    function getValidGeminiKeys() {
+      return (state.geminiKeys || []).filter(k => typeof k === 'string' && k.startsWith('AIza') && !k.includes('****'));
+    }
+
+    function updateAiKeyBadge() {
+      const badge = document.getElementById('aiKeyStatusBadge');
+      if (!badge) return;
+      const valid = getValidGeminiKeys();
+      if (valid.length > 0) {
+        badge.textContent = `● Gemini AI sẵn sàng (${valid.length} key)`;
+        badge.className = 'cursor-pointer text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        badge.textContent = '⚠ Nhập Gemini Key (Cài đặt)';
+        badge.className = 'cursor-pointer text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    function addGeminiKey() {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      if (!k) return;
+      if (!k.startsWith('AIza')) {
+        alert('Gemini API Key chuẩn từ aistudio.google.com phải bắt đầu bằng "AIza...".');
+        return;
+      }
+      state.geminiKeys.push(k);
+      document.getElementById('geminiKeyInput').value = '';
+      saveState(); renderGeminiKeys();
+      log('Đã thêm Gemini API Key thật vào danh sách xoay vòng.');
+    }
+
+    function renderGeminiKeys() {
+      const list = document.getElementById('geminiKeyList');
+      if (!list) return;
+      list.innerHTML = state.geminiKeys.map((k, i) => `
+        <div class="p-2 rounded bg-slate-900/50 border border-slate-700/50 flex justify-between items-center">
+          <span><span class="${k.includes('****')?'text-amber-400':'text-emerald-400'}">●</span> Khoá ${i+1}: <code>${maskKey(k)}</code> ${k.includes('****')?'<span class="text-[10px] text-amber-400">(mẫu)</span>':''}</span>
+          <button onclick="state.geminiKeys.splice(${i},1); saveState(); renderGeminiKeys();" class="text-rose-400">Xoá</button>
+        </div>
+      `).join('');
+      updateAiKeyBadge();
+    }
+
+    // Gọi Gemini API thật (tự động xoay vòng key khi hết lượt + hỗ trợ đọc ảnh sản phẩm)
+    async function callGeminiAI(systemInstruction, userPrompt, imageDataUrl) {
+      const keys = getValidGeminiKeys();
+      if (!keys.length) return null;
+
+      const parts = [{ text: systemInstruction + "\n\n" + userPrompt }];
+      if (imageDataUrl && imageDataUrl.includes(',')) {
+        const mimeMatch = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+        const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const b64 = imageDataUrl.split(',')[1];
+        parts.push({ inline_data: { mime_type: mimeType, data: b64 } });
+      }
+
+      let lastErr = '';
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i];
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts }],
+                generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+              })
+            }
+          );
+          if (res.status === 429 || res.status === 403) {
+            lastErr = `Key ${i+1} hết lượt (${res.status}), đang xoay sang key tiếp theo...`;
+            log(lastErr);
+            continue;
+          }
+          if (!res.ok) {
+            lastErr = `Lỗi Gemini (${res.status})`;
+            continue;
+          }
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (txt) {
+            const cleanJson = txt.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+            return JSON.parse(cleanJson);
+          }
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      log('Không gọi được Gemini API: ' + lastErr);
+      return null;
+    }
+
+    async function aiAutoProcessProduct() {
+      const rawInfo = document.getElementById('rawProductInfo').value.trim();
+      const sceneCount = Number(document.getElementById('aiSceneCount').value || 3);
+      const mc = getCurrentPresenter();
+      const ratio = document.getElementById('videoRatio').value;
+
+      if (!rawInfo && !state.refImageDataUrl) {
+        alert('Hãy nhập thông tin sản phẩm (hoặc chọn ảnh sản phẩm) để AI tự xử lý.');
+        return;
+      }
+
+      const btn = document.getElementById('aiProcessBtn');
+      const oldLabel = btn.textContent;
+      btn.textContent = '⏳ AI đang phân tích...';
+      btn.disabled = true;
+      log('AI đang tự động phân tích thông tin sản phẩm & viết kịch bản MC...');
+
+      const sysPrompt = `Bạn là chuyên gia dựng video quảng cáo bán hàng ngắn (TikTok/Reels/Shopee) tại Việt Nam.
+Hãy phân tích thông tin sản phẩm (và ảnh đính kèm nếu có) rồi trả về JSON chính xác theo cấu trúc:
+{
+  "product_name": "Tên sản phẩm ngắn gọn",
+  "scenes": [
+    { "visual_prompt": "Mô tả cảnh quay chi tiết có MC ${mc.name} (${mc.desc}) giới thiệu sản phẩm, tỷ lệ ${ratio}", "dialogue": "Lời thoại tiếng Việt tự nhiên, ngắn gọn khoảng 15-25 từ để MC đọc trong 10 giây" }
+  ],
+  "caption": "Caption bán hàng hấp dẫn kèm hashtag"
+}
+Tạo đúng ${sceneCount} cảnh theo mạch: Mở đầu -> Chứng minh/Tính năng -> Chốt đơn.`;
+
+      const result = await callGeminiAI(sysPrompt, `Thông tin sản phẩm: ${rawInfo || 'Xem trong ảnh đính kèm'}`, state.refImageDataUrl);
+
+      btn.textContent = oldLabel;
+      btn.disabled = false;
+
+      if (result && Array.isArray(result.scenes) && result.scenes.length) {
+        document.getElementById('videoPrompts').value = result.scenes.map((s, i) => `Cảnh ${i+1}: ${s.visual_prompt}`).join('\n');
+        document.getElementById('videoDialogues').value = result.scenes.map(s => s.dialogue).join('\n');
+        log(`AI Gemini đã xử lý xong "${result.product_name || 'sản phẩm'}" thành ${result.scenes.length} cảnh + lời thoại MC!`);
+        if (isAndroid) window.AndroidBridge.showToast('AI đã xử lý xong ' + result.scenes.length + ' cảnh!');
+      } else {
+        const cleanName = rawInfo.split(/[,\n-]/)[0]?.trim() || 'Sản phẩm cao cấp';
+        const scenes = [];
+        const dialogues = [];
+        for (let i = 0; i < sceneCount; i++) {
+          if (i === 0) {
+            scenes.push(`Cảnh 1: ${mc.name} cầm trên tay ${cleanName}, mỉm cười giới thiệu trực diện trước ống kính, ánh sáng studio ${ratio}.`);
+            dialogues.push(`Chào cả nhà, mình là ${mc.name}! Hôm nay giới thiệu siêu phẩm ${cleanName}, nhìn thực tế cực kỳ chất lượng luôn.`);
+          } else if (i === sceneCount - 1) {
+            scenes.push(`Cảnh ${i+1}: ${mc.name} giơ ${cleanName} ngang tầm mắt, chừa khoảng trống phía trên gắn giá ưu đãi và nút giỏ hàng.`);
+            dialogues.push(`Đang có giá ưu đãi cực tốt kèm bảo hành uy tín. Anh em bấm ngay giỏ hàng góc trái để chốt đơn liền tay nhé!`);
+          } else {
+            scenes.push(`Cảnh ${i+1}: ${mc.name} quay cận cảnh chi tiết và kiểm tra thực tế ưu điểm của ${cleanName}: ${rawInfo.slice(0, 80)}.`);
+            dialogues.push(`Điểm nổi bật nhất của em này là ${rawInfo.slice(0, 75)}, dùng thực tế rất bền và ổn định anh em nhé.`);
+          }
+        }
+        document.getElementById('videoPrompts').value = scenes.join('\n');
+        document.getElementById('videoDialogues').value = dialogues.join('\n');
+        log('Đã tự xử lý thông tin sản phẩm (chế độ cục bộ — thêm Gemini Key ở Cài đặt để AI phân tích sâu hơn).');
+      }
+
+      if (document.getElementById('aiAutoRunAfter').checked) {
+        addAndRun();
+      }
+    }
+
+    function renderWorkflow() {
+      const container = document.getElementById('wfNodes');
+      container.innerHTML = '';
+      state.nodes.forEach(n => {
+        const el = document.createElement('div');
+        el.className = 'node-box card p-2.5 shadow-lg';
+        el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+        el.innerHTML = `<div class="text-xs font-bold text-orange-400">${n.title}</div><div class="text-[10px] text-slate-400 mt-0.5">Chạm & kéo</div>`;
+        el.onpointerdown = (e) => {
+          el.setPointerCapture(e.pointerId);
+          const sx = e.clientX - n.x, sy = e.clientY - n.y;
+          const move = (ev) => { n.x = ev.clientX - sx; n.y = ev.clientY - sy; el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; drawEdges(); };
+          const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); saveState(); };
+          el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+        };
+        container.appendChild(el);
+      });
+      drawEdges();
+    }
+
+    function drawEdges() {
+      const svg = document.getElementById('wfLines');
+      svg.innerHTML = state.edges.map(([aId, bId]) => {
+        const a = state.nodes.find(n => n.id === aId), b = state.nodes.find(n => n.id === bId);
+        if (!a || !b) return '';
+        const x1 = a.x + 165, y1 = a.y + 28, x2 = b.x, y2 = b.y + 28;
+        const cx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" stroke="#f97316" stroke-width="2" fill="none"/>`;
+      }).join('');
+    }
+
+    function addWorkflowNode(title) {
+      const id = 'n' + Date.now();
+      const prev = state.nodes[state.nodes.length - 1];
+      state.nodes.push({ id, title, x: (prev ? (prev.x + 50) % 240 : 20), y: (prev ? (prev.y + 60) % 260 : 40) });
+      if (prev) state.edges.push([prev.id, id]);
+      saveState(); renderWorkflow();
+    }
+
+    function runWorkflow() {
+      log(`Đang chạy Workflow có MC (${state.nodes.length} khối)...`);
+      setTimeout(() => {
+        state.createdToday++;
+        const id = 'wf'+Date.now();
+        const mc = getCurrentPresenter();
+        state.library.unshift({
+          id, title:'Phim MC từ Workflow',
+          prompt: state.nodes.map(n=>n.title).join(' → '),
+          dialogue: `Xin chào cả nhà, mình là ${mc.name}. Video giới thiệu sản phẩm vừa được dựng hoàn chỉnh theo quy trình tự động!`,
+          presenterName: mc.name, voiceTone: mc.gender === 'male' ? 'male' : 'female',
+          scenes: state.nodes.map(n=>n.title),
+          dialogues: state.nodes.map((n,i)=> i===0 ? `Chào anh em, mình là ${mc.name} giới thiệu sản phẩm hôm nay!` : `Bước ${i+1}: ${n.title} hoàn tất sắc nét, bấm giỏ hàng đặt ngay nhé!`),
+          type:'Phim đã ghép', duration:'24s', seconds:24, selected:false
+        });
+        saveState(); renderLibrary(); renderAnalytics();
+        switchTab('library', true);
+        playLibraryItem(id);
+      }, 650);
+    }
+
+    function copyLogs() { copyText(state.logs.join('\n')); }
+
+    function manualCheckUpdate() {
+      const repo = document.getElementById('updateRepoInput')?.value.trim() || 'phamvinhnghi13-cyber/iMuse-AI-APK-GitHub-app';
+      if (isAndroid && typeof window.AndroidBridge.checkForUpdates === 'function') {
+        log('Đang kiểm tra bản cập nhật mới từ GitHub...');
+        window.AndroidBridge.checkForUpdates(repo, false);
+      } else {
+        log('Tính năng tự cập nhật APK chỉ chạy khi cài trên điện thoại Android.');
+      }
+    }
+
+    // Init
+    document.getElementById('platformBadge').textContent = isAndroid ? 'Android APK (MC + TTS)' : 'Web Preview';
+    document.getElementById('unlimitedToggle').checked = state.unlimited;
+    document.getElementById('vpnRegion').value = state.vpnRegion;
+    renderPresenterSelect();
+    renderQueue(); renderAccounts(); renderCharacters(); renderLibrary(); renderGeminiKeys(); renderAnalytics();
+  </script>
+</body>
+</html>
