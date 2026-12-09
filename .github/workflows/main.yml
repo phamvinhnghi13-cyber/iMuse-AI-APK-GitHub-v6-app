@@ -1,0 +1,62 @@
+name: Build & Release iMuse AI Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Signed APK
+        run: |
+          if [ -f "iMuse-AI-APK-v6/settings.gradle" ]; then
+            cd iMuse-AI-APK-v6
+          fi
+          gradle assembleDebug --no-daemon
+
+      - name: Prepare APK & Extract Version
+        id: meta
+        run: |
+          mkdir -p release-apk
+          APK_PATH=$(find . -name "app-debug.apk" | head -n 1)
+          GRADLE_FILE=$(find . -path "*/app/build.gradle" | head -n 1)
+          VER=$(grep -oE 'versionName\s+"[^"]+"' "$GRADLE_FILE" | head -n 1 | cut -d'"' -f2 | cut -d'-' -f1)
+          VER=${VER:-1.1.7}
+          echo "tag=v${VER}" >> "$GITHUB_OUTPUT"
+          cp "$APK_PATH" "release-apk/iMuse-AI-v${VER}-Unlimited.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iMuse-AI-${{ steps.meta.outputs.tag }}-Unlimited-APK
+          path: release-apk/*.apk
+
+      - name: Publish GitHub Release (OTA Auto-Update)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "iMuse AI ${{ steps.meta.outputs.tag }} Unlimited"
+          body: "Tự động phát hành bản cập nhật mới — cài đè giữ nguyên toàn bộ dữ liệu."
+          files: release-apk/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
